@@ -24,14 +24,12 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Grant Execute Permission for Gradlew
-        run: chmod +x gradlew
-
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
+        working-directory: hospital_expense_tracker
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: hospital-expense-tracker-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: hospital_expense_tracker/app/build/outputs/apk/debug/app-debug.apk
