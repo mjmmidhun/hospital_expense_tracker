@@ -26,7 +26,6 @@ jobs:
 
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
-        working-directory: hospital_expense_tracker
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
