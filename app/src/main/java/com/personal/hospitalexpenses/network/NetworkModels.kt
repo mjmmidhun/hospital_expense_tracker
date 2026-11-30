@@ -1,0 +1,1 @@
+package com.personal.hospitalexpenses.network import com.google.gson.annotations.SerializedName data class ApiResponse( val status: String, val message: String? = null, val entryId: String? = null, val users: List
