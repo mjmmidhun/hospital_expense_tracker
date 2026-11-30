@@ -2,12 +2,15 @@ name: Build Android APK
 
 on:
   push:
-    branches: ["main", "master"]
+    branches:
+      - "main"
+      - "master"
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -22,12 +25,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
 
       - name: Grant Execute Permission for Gradlew
-        run: chmod +x gradlew 
-        working-directory: hospital_expense_tracker # &lt;-- replace with your folder name 
-      
-      - name: Build Debug APK 
-        run: ./gradlew assembleDebug --stacktrace 
-        working-directory: hospital_expense_tracker # &lt;-- replace with your folder name
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
