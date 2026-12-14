@@ -32,7 +32,7 @@ interface ApiService {
 
     companion object {
         // Paste your Apps Script Web App URL here (ending before "exec").
-        private const val BASE_URL = "[suspicious link removed]"
+        private const val BASE_URL = "https://script.google.com/macros/s/AKfycbzTKHcMbgq7v5uiOXtMZA87mzF1yMed1TKOBGBLSHdVoeJ7b7wz-NMVp-op3rj9CCYNmg/"
 
         fun create(): ApiService {
             return Retrofit.Builder()

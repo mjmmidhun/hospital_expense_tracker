@@ -87,15 +87,29 @@ class MainViewModel : ViewModel() {
 
     fun addLookup(type: String, name: String) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            api.addLookup(
-                LookupPayload(
-                    token = token,
-                    type = type,
-                    name = name
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            try {
+                val res = api.addLookup(
+                    LookupPayload(
+                        token = token,
+                        type = type,
+                        name = name
+                    )
                 )
-            )
-            refreshData()
+                if (res.isSuccessful && res.body()?.status == "success") {
+                    refreshData()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = res.body()?.message ?: "Failed to add $type"
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = e.localizedMessage ?: "Network error"
+                )
+            }
         }
     }
 
@@ -108,35 +122,42 @@ class MainViewModel : ViewModel() {
         purpose: String
     ) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
-            val res = api.submitExpense(
-                ExpensePayload(
-                    token = token,
-                    date = java.text.SimpleDateFormat(
-                        "yyyy-MM-dd",
-                        java.util.Locale.getDefault()
-                    ).format(java.util.Date()),
-                    patient = _uiState.value.selectedPatient,
-                    loggedBy = _uiState.value.activeUser,
-                    category = category,
-                    hospital = hospital,
-                    billType = billType,
-                    paymentMode = paymentMode,
-                    amount = amount,
-                    procedurePurpose = purpose
+            try {
+                val res = api.submitExpense(
+                    ExpensePayload(
+                        token = token,
+                        date = java.text.SimpleDateFormat(
+                            "yyyy-MM-dd",
+                            java.util.Locale.getDefault()
+                        ).format(java.util.Date()),
+                        patient = _uiState.value.selectedPatient,
+                        loggedBy = _uiState.value.activeUser,
+                        category = category,
+                        hospital = hospital,
+                        billType = billType,
+                        paymentMode = paymentMode,
+                        amount = amount,
+                        procedurePurpose = purpose
+                    )
                 )
-            )
 
-            if (res.isSuccessful && res.body()?.status == "success") {
-                _uiState.value = _uiState.value.copy(
-                    successMessage = "Saved successfully!"
-                )
-                refreshData()
-            } else {
+                if (res.isSuccessful && res.body()?.status == "success") {
+                    _uiState.value = _uiState.value.copy(
+                        successMessage = "Saved successfully!"
+                    )
+                    refreshData()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = res.body()?.message ?: "Failed to submit"
+                    )
+                }
+            } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = "Failed to submit"
+                    errorMessage = e.localizedMessage ?: "Network error"
                 )
             }
         }
